@@ -96,7 +96,7 @@ body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
     <p class="er-note">Excelは先頭に各回の満点、次の行から出席番号順の得点だけを貼り付けてください。氏名・番号列は含めません。欠席・未受験は空欄、0点は「0」。欠番の行は残してください。下の表からも直接入力できます。</p>
     <div class="scroll"><table id="erTable"></table></div>
     <details><summary>メッセージの判定基準</summary>
-      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
+      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。第7回は第1〜6回のまとめテストです。第7回が60%未満、または第1〜6回の平均（3回以上受験）より20pt以上低い場合は、振り返りを励ます文章を追加します。第7回が未受験の場合は追加しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
       <label>大きな変化（pt） <input id="erLarge" type="number" min="1" max="100" value="20" step="0.1"></label>
       <label>小さな変化（pt） <input id="erSmall" type="number" min="0.1" max="99" value="5" step="0.1"></label>
     </details>
@@ -144,7 +144,7 @@ function drawInput(){
  const d=dimensions(), table=e('erTable');table.replaceChildren();
  const head=el('thead'),r0=el('tr'),r1=el('tr');
  const num=el('th','番号');num.rowSpan=2;r0.append(num);
- for(const k of kinds){const th=el('th',labels[k],'er-'+k);th.colSpan=d[k];r0.append(th);for(let j=0;j<d[k];j++)r1.append(el('th',(j+1)+'回','er-'+k))}
+ for(const k of kinds){const th=el('th',labels[k],'er-'+k);th.colSpan=d[k];r0.append(th);for(let j=0;j<d[k];j++)r1.append(el('th',k==='word'&&j===6?'7回まとめ':(j+1)+'回','er-'+k))}
  head.append(r0,r1);table.append(head);
  const body=el('tbody');for(let i=0;i<=d.rows;i++){
  const tr=el('tr');tr.append(el('td',i===0?'満点':i+'番',i===0?'er-max':''));
@@ -193,8 +193,12 @@ function baseMessage(w,c){
  return first+second
 }
 function message(w,c){
- const base=baseMessage(w,c);
- return w.valid>0&&w.mean!==null&&w.mean<40?base+'単語は一つずつ覚えていくことが大切です。少しずつ覚えた単語を増やしていきましょう。':base;
+ const base=baseMessage(w,c),low=w.valid>0&&w.mean!==null&&w.mean<40;
+ const recap=w.rates[6],practice=w.rates.slice(0,6).filter(v=>v!==null);
+ const recapLow=Number.isFinite(recap)&&(recap<60||(practice.length>=3&&avg(practice)-recap>=20));
+ if(low&&recapLow)return base+'第7回のまとめテストを振り返り、間違えた単語を一つずつ覚え直していくことが大切です。';
+ if(recapLow)return base+'第7回のまとめテストで間違えた単語を振り返り、繰り返し復習することが大切です。';
+ return low?base+'単語は一つずつ覚えていくことが大切です。少しずつ覚えた単語を増やしていきましょう。':base;
 }
 function graph(max,row,s,k){
  const count=max.length,W=Math.max(650,count*56+80),H=166,x=j=>52+(W-72)*(j+.5)/count,y=v=>122-v*.82,theme=k==='word'?'#315f91':'#31765e',svg=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'er-chart',role:'img','aria-label':labels[k]+' 得点率のグラフ'});
@@ -202,7 +206,7 @@ function graph(max,row,s,k){
  const pts=s.rates.map((v,j)=>v===null?null:{x:x(j),y:y(v),star:Number(row[j])===Number(max[j])});
  pts.forEach((p,j)=>{const prev=pts[j-1];if(p&&prev)svg.append(sv('line',{x1:prev.x,y1:prev.y,x2:p.x,y2:p.y,stroke:theme,'stroke-width':2.2,'stroke-linecap':'round'}))});
  pts.forEach((p,j)=>{
-   svg.append(sv('text',{x:x(j),y:150,'text-anchor':'middle','font-size':12,fill:'#333'},(j+1)+'回'));
+   svg.append(sv('text',{x:x(j),y:150,'text-anchor':'middle','font-size':12,fill:'#333'},k==='word'&&j===6?'7回まとめ':(j+1)+'回'));
    if(!p){svg.append(sv('text',{x:x(j),y:163,'text-anchor':'middle','font-size':10,fill:'#555'},'未受験'));return}
    if(p.star){const star=Array.from({length:10},(_,i)=>{const t=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:7.4;return (p.x+Math.cos(t)*r)+','+(p.y+Math.sin(t)*r)}).join(' ');svg.append(sv('polygon',{points:star,fill:'#fff',stroke:'#a16d00','stroke-width':1.8}))}
    else svg.append(sv('circle',{cx:p.x,cy:p.y,r:3.4,fill:theme}));
