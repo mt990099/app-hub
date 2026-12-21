@@ -96,7 +96,7 @@ body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
     <p class="er-note">Excelは先頭に各回の満点、次の行から出席番号順の得点だけを貼り付けてください。氏名・番号列は含めません。欠席・未受験は空欄、0点は「0」。欠番の行は残してください。下の表からも直接入力できます。</p>
     <div class="scroll"><table id="erTable"></table></div>
     <details><summary>メッセージの判定基準</summary>
-      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。第7回は第1〜6回のまとめテストです。第7回が60%未満、または第1〜6回の平均（3回以上受験）より20pt以上低い場合は、振り返りを励ます文章を追加します。第7回が未受験の場合は追加しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
+      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。第7回は第1〜6回のまとめテストです。第7回が60%未満、または第1〜6回の平均（3回以上受験）より20pt以上低い場合は、第1〜7回全体の振り返りを励ます文章を追加します。第7回が未受験の場合は追加しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
       <label>大きな変化（pt） <input id="erLarge" type="number" min="1" max="100" value="20" step="0.1"></label>
       <label>小さな変化（pt） <input id="erSmall" type="number" min="0.1" max="99" value="5" step="0.1"></label>
     </details>
@@ -196,8 +196,8 @@ function message(w,c){
  const base=baseMessage(w,c),low=w.valid>0&&w.mean!==null&&w.mean<40;
  const recap=w.rates[6],practice=w.rates.slice(0,6).filter(v=>v!==null);
  const recapLow=Number.isFinite(recap)&&(recap<60||(practice.length>=3&&avg(practice)-recap>=20));
- if(low&&recapLow)return base+'第7回のまとめテストを振り返り、間違えた単語を一つずつ覚え直していくことが大切です。';
- if(recapLow)return base+'第7回のまとめテストで間違えた単語を振り返り、繰り返し復習することが大切です。';
+ if(low&&recapLow)return base+'第1回から第7回までのテストを振り返り、覚えきれていない単語を一つずつ覚え直していくことが大切です。';
+ if(recapLow)return base+'第1回から第7回までのテストを振り返り、覚えきれていない単語を繰り返し復習することが大切です。';
  return low?base+'単語は一つずつ覚えていくことが大切です。少しずつ覚えた単語を増やしていきましょう。':base;
 }
 function graph(max,row,s,k){
