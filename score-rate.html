@@ -9,6 +9,9 @@
 .er-paste-range{display:flex;flex-wrap:wrap;gap:2px}
 .er-paste-option{display:flex;align-items:center;gap:7px;margin:5px 5px 10px;font-size:14px}
 .er-paste-option input{width:auto;margin:0;accent-color:#245f9c}
+.er-paste-first{display:block;font-size:14px;font-weight:bold;margin:6px 5px 10px}
+.er-paste-first select{display:block;width:100%;max-width:100%;font-size:14px;margin-top:5px}
+.er-paste-msg{white-space:pre-line}
 .er-paste-msg{font-size:13px;line-height:1.5;min-height:2em;margin:8px 0 0;color:#53677b;overflow-wrap:anywhere}
 .er-paste-msg[data-state=error]{color:#a12626;font-weight:bold}
 .er-paste-msg[data-state=success]{color:#17633f;font-weight:bold}
@@ -90,22 +93,26 @@ body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
         <h3>単語テスト</h3>
         <label>実施回数 <input id="erWords" type="number" min="1" max="20" value="7"></label>
         <div class="er-paste-range"><label>開始回 <input id="erWordStart" type="number" min="1" max="7" value="1"></label><label>貼付回数 <input id="erWordLength" type="number" min="1" max="7" value="7"></label></div>
-        <label class="er-paste-option"><input type="checkbox" id="erWordHasMax"> 先頭行に満点を含める</label>
+        <label class="er-paste-first">Excelの1行目は？
+          <select id="erWordHasMax"><option value="scores" selected>1番の得点（満点は別入力）</option><option value="max">満点（2行目が1番の得点）</option></select>
+        </label>
         <textarea id="erWordPaste" aria-label="単語テスト Excel貼り付け" placeholder="Excelから複数列をコピーして貼り付け"></textarea>
         <button id="erImportWord">単語テストを反映</button>
-        <p id="erWordPasteMsg" class="er-paste-msg" role="status">得点のみ：1番から貼り付け。満点もコピーした場合は上のチェックを入れてください。</p>
+        <p id="erWordPasteMsg" class="er-paste-msg" role="status">得点だけをコピーした場合は「1番の得点」のまま反映します。満点は表の満点欄に入力してください。</p>
       </div>
       <div class="er-paste">
         <h3>カラーテスト</h3>
         <label>実施回数 <input id="erColors" type="number" min="1" max="20" value="2"></label>
         <div class="er-paste-range"><label>開始回 <input id="erColorStart" type="number" min="1" max="2" value="1"></label><label>貼付回数 <input id="erColorLength" type="number" min="1" max="2" value="2"></label></div>
-        <label class="er-paste-option"><input type="checkbox" id="erColorHasMax"> 先頭行に満点を含める</label>
+        <label class="er-paste-first">Excelの1行目は？
+          <select id="erColorHasMax"><option value="scores" selected>1番の得点（満点は別入力）</option><option value="max">満点（2行目が1番の得点）</option></select>
+        </label>
         <textarea id="erColorPaste" aria-label="カラーテスト Excel貼り付け" placeholder="Excelから複数列をコピーして貼り付け"></textarea>
         <button id="erImportColor">カラーテストを反映</button>
-        <p id="erColorPasteMsg" class="er-paste-msg" role="status">得点のみ：1番から貼り付け。満点もコピーした場合は上のチェックを入れてください。</p>
+        <p id="erColorPasteMsg" class="er-paste-msg" role="status">得点だけをコピーした場合は「1番の得点」のまま反映します。満点は表の満点欄に入力してください。</p>
       </div>
     </div>
-    <p class="er-note">Excelで指定回数分の列を横に並べ、出席番号順にコピーしてください。得点のみの貼り付けが初期設定です。満点もコピーした場合だけ「先頭行に満点を含める」にチェックを入れます。下の入力表でも、貼り付けたい範囲の左上のセルを選択し、複数行・複数列（単語・カラーをまたいでも可）を直接貼り付けられます。氏名・番号列は含めず、欠席・未受験は空欄、0点は「0」。欠番の行は残してください。貼り付け範囲外の入力は保持します。</p>
+    <p class="er-note">Excelで指定回数分の列を横に並べ、出席番号順にコピーしてください。「Excelの1行目は？」で、実際にコピーした先頭行を選びます。得点だけなら「1番の得点」のまま、満点は表の満点欄へ入力します。下の入力表でも、貼り付けたい範囲の左上のセルを選択し、複数行・複数列（単語・カラーをまたいでも可）を直接貼り付けられます。氏名・番号列は含めず、欠席・未受験は空欄、0点は「0」。欠番の行は残してください。貼り付け範囲外の入力は保持します。</p>
     <div class="scroll"><table id="erTable"></table></div>
     <details><summary>メッセージの判定基準</summary>
       <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。第7回は第1〜6回のまとめテストです。第7回が60%未満、または第1〜6回の平均（3回以上受験）より20pt以上低い場合は、第1〜7回全体の振り返りを励ます文章を追加します。第7回が未受験の場合は追加しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
@@ -179,10 +186,12 @@ function parseExcel(raw){
 }
 function pasteNotice(k,message,state='info'){const box=e('er'+pasteCap[k]+'PasteMsg');box.textContent=message;box.dataset.state=state}
 function previewPaste(k){
- const cap=pasteCap[k],raw=e(pasteId[k]).value,hasMax=e('er'+cap+'HasMax').checked;
- if(!raw.trim()){pasteNotice(k,hasMax?'先頭行を満点、2行目から得点として取り込みます。':'得点のみ：1番から貼り付けます。満点は表に直接入力できます。');return}
+ const cap=pasteCap[k],raw=e(pasteId[k]).value,hasMax=e('er'+cap+'HasMax').value==='max';
+ if(!raw.trim()){pasteNotice(k,hasMax?'先頭行を満点、2行目から得点として取り込みます。':'1行目＝1番の得点。満点は表に直接入力します。');return}
  const lines=parseExcel(raw),cols=Math.max(...lines.map(r=>r.length));
- pasteNotice(k,'読み取り：'+cols+'列・'+Math.max(0,lines.length-(hasMax?1:0))+'人分'+(hasMax?'（先頭行は満点）':'（得点のみ）')+'。');
+ const rowText=(r)=>r?r.map(x=>x===''?'空欄':x).join(' ／ '):'（なし）';
+ const preview='読み取り：'+cols+'列・'+Math.max(0,lines.length-(hasMax?1:0))+'人分。\n'+(hasMax?'満点欄：'+rowText(lines[0])+'\n':'満点欄：変更しない\n')+'1番：'+rowText(lines[hasMax?1:0])+'\n2番：'+rowText(lines[hasMax?2:1]);
+ pasteNotice(k,preview);
 }
 function applyPaste(lines,startRow,startCol,width,label,requireMax=false){
  const d=dimensions(),total=d.word+d.color;
@@ -206,16 +215,20 @@ function importPaste(k){
  const raw=e(pasteId[k]).value,cap=pasteCap[k],d=dimensions(),kind=labels[k];
  const fail=msg=>{say(kind+'：'+msg);pasteNotice(k,msg,'error')};
  if(!raw.trim()){fail('Excelの得点データを貼り付けてください。');return}
- const first=clamp(e('er'+cap+'Start').value,1,d[k],1),selected=clamp(e('er'+cap+'Length').value,1,d[k]-first+1,d[k]-first+1),hasMax=e('er'+cap+'HasMax').checked,lines=parseExcel(raw);
+ const first=clamp(e('er'+cap+'Start').value,1,d[k],1),selected=clamp(e('er'+cap+'Length').value,1,d[k]-first+1,d[k]-first+1),hasMax=e('er'+cap+'HasMax').value==='max',lines=parseExcel(raw);
  const cols=Math.max(...lines.map(r=>r.length));
  if(cols>d[k]-first+1){fail('読み取った列数が'+cols+'列です。開始回から入力可能な'+(d[k]-first+1)+'列を超えています。Excelでは得点列のみを選択してください。');return}
  if(cols>selected){fail('読み取った列数は'+cols+'列です。貼付回数を'+cols+'回に変更してください。');return}
  const people=lines.length-(hasMax?1:0);
- if(people>d.rows){fail('読み取った人数が'+people+'人、設定人数は'+d.rows+'人です。人数を確認してください。'+(!hasMax?'先頭行が満点の場合はチェックを入れてください。':''));return}
+ if(people>d.rows){fail('読み取った人数が'+people+'人、設定人数は'+d.rows+'人です。人数を確認してください。'+(!hasMax?'Excelの1行目が満点なら「満点（2行目が1番の得点）」を選んでください。':''));return}
  if(people<1){fail('得点行がありません。満点だけの場合は入力表の満点欄に入力してください。');return}
+ if(hasMax&&people<d.rows){
+   const msg='Excelの先頭行を満点にすると、設定人数'+d.rows+'人のうち'+people+'人分だけを取り込みます。\n満点欄：'+lines[0].join(' ／ ')+'\n1番：'+(lines[1]||[]).join(' ／ ')+'\n先頭行が本当に満点ならOK、1番の得点ならキャンセルしてください。';
+   if(!confirm(msg)){fail('反映を中止しました。先頭行が1番の得点なら「1番の得点（満点は別入力）」を選択してください。');return}
+ }
  const ok=applyPaste(lines,hasMax?0:1,(k==='word'?0:d.word)+first-1,cols,kind,hasMax);
  if(ok){e(pasteId[k]).value='';e('er'+cap+'Length').value=cols;pasteNotice(k,first+'回目から'+cols+'回分・'+people+'人分を反映しました。','success')}
- else{let msg=e('erStatus').textContent;if(hasMax&&msg.includes('満点'))msg+=' 得点のみをコピーした場合は「先頭行に満点を含める」のチェックを外してください。';pasteNotice(k,msg,'error')}
+ else{let msg=e('erStatus').textContent;if(hasMax&&msg.includes('満点'))msg+=' 得点のみをコピーした場合は「1番の得点（満点は別入力）」を選択してください。';pasteNotice(k,msg,'error')}
 }
 function validate(){
  const d=dimensions();if(!e('erTitle').value.trim()||!e('erPeriod').value.trim()||!e('erGrade').checkValidity()||!e('erClass').checkValidity()||!e('erGrade').value||!e('erClass').value)throw Error('学年・組・タイトル・期間を確認してください。');
