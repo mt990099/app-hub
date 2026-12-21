@@ -1,6 +1,113 @@
 <!doctype html><html lang="ja"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex,nofollow"><title>得点率計算・比較</title><style>
 *{box-sizing:border-box}body{margin:0;background:#f2f7fc;color:#29364b;font:16px -apple-system,BlinkMacSystemFont,sans-serif}main{max-width:1000px;margin:auto;padding:18px}section{background:white;border-radius:18px;padding:16px;margin:12px 0;box-shadow:0 4px 15px #24364b12}h1{font-size:26px;margin:14px 0}a{color:#245f9c}button,input,select,textarea{font:inherit;border:1px solid #b9c9db;border-radius:8px;padding:10px;background:white;color:inherit}button{cursor:pointer;background:#e8f1fc;font-weight:bold}label{display:inline-block;margin:5px}input{width:95px}textarea{width:100%;min-height:85px}table{width:100%;border-collapse:collapse;text-align:center;font-variant-numeric:tabular-nums}td,th{padding:5px;border-bottom:1px solid #dce4ed}td input{width:100%;min-width:55px;text-align:center}th{background:#eaf1f9;font-size:14px}.scroll{overflow:auto} .up{color:#087b45;font-weight:bold}.down{color:#b33a35}.bad{background:#ffe2e2}small{color:#52647b}.actions{display:flex;flex-wrap:wrap;gap:8px}.hide{display:none!important}@media print{.controls,a,button,small{display:none!important}body,section{background:white;box-shadow:none}main{padding:0}td input{border:0;padding:0}tr{break-inside:avoid}thead{display:table-header-group}}
-[hidden]{display:none!important}.trend-page{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.trend-card{border:1px solid #aaa;padding:8px;min-width:0;break-inside:avoid}.trend-card svg{width:100%;height:auto}.trend-card h3{margin:0;font-size:15px}@media print{@page{size:A4 portrait;margin:10mm}body.trend-active main>h1,body.trend-active main>nav,.trend-controls{display:none!important}#trend{padding:0;margin:0} .trend-page{height:265mm;grid-template-rows:1fr 1fr;gap:5mm;margin:0;break-after:page}.trend-page:last-child{break-after:auto}.trend-card{overflow:hidden;display:flex;flex-direction:column;justify-content:center}.trend-card svg{max-height:95mm}}@media print{body.trend-active{margin:0!important;padding:0!important;background:white!important}body.trend-active main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}body.trend-active #trend,body.trend-active #trendPages{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important}body.trend-active .trend-page{display:block!important;position:relative!important;width:100%!important;height:250mm!important;margin:0!important;padding:0!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}body.trend-active .trend-page:last-child{break-after:auto!important;page-break-after:auto!important}body.trend-active .trend-card{position:absolute!important;display:flex!important;flex-direction:column!important;justify-content:center!important;width:48.5%!important;height:122mm!important;margin:0!important;padding:3mm!important;overflow:hidden!important;box-sizing:border-box!important;break-inside:avoid!important}body.trend-active .trend-card:nth-child(1){top:0;left:0}body.trend-active .trend-card:nth-child(2){top:0;right:0}body.trend-active .trend-card:nth-child(3){top:128mm;left:0}body.trend-active .trend-card:nth-child(4){top:128mm;right:0}body.trend-active .trend-card svg{display:block;width:100%!important;height:85mm!important;max-height:85mm!important;flex-shrink:0}body.trend-active .trend-card p{margin:2mm 0 0!important}body.trend-active .trend-card h3{margin:0 0 2mm!important}}@media print{body.trend-active .trend-page{height:230mm!important;break-after:auto!important;page-break-after:auto!important;break-inside:auto!important;page-break-inside:auto!important}body.trend-active .trend-page+.trend-page{break-before:page!important;page-break-before:always!important}body.trend-active .trend-card{height:110mm!important}body.trend-active .trend-card:nth-child(3),body.trend-active .trend-card:nth-child(4){top:116mm!important}body.trend-active .trend-card svg{height:78mm!important;max-height:78mm!important}}</style></head><body><main><a href="./index.html">← アプリ集へ戻る</a><h1>📊 得点率計算・比較</h1><nav class="controls actions"><button id="tabCalc">得点率計算</button><button id="tabCompare">得点率比較</button><button id="tabTrend">個人成績推移</button></nav><div id="original"><section class="controls"><label>モード <select id="mode"><option value="2">2つのテストを比較</option><option value="1">1つのテスト</option></select></label><label>満点① <input id="m1" type="number" min="0.01" step="any" value="90"></label><label class="second">満点② <input id="m2" type="number" min="0.01" step="any" value="70"></label><label>人数 <input id="count" type="number" min="1" max="40" value="30"></label><p><small>空欄は欠席・未入力として集計から除外します。0点は集計します。</small></p><details><summary>Excelから一括入力</summary><p>1行に1人、比較時は2列をタブまたはカンマで区切って貼り付けます。</p><textarea id="paste" placeholder="60&#9;50&#10;10&#9;20"></textarea><button id="import">貼り付け内容を反映</button></details></section><section><div id="summary" aria-live="polite"></div><div class="scroll"><table><thead><tr><th>番号</th><th>得点①</th><th>得点率①</th><th class="second">得点②</th><th class="second">得点率②</th><th class="second">変化</th></tr></thead><tbody id="rows"></tbody></table></div></section><section class="controls"><div class="actions"><button id="csv">CSV出力</button><button id="print">印刷・PDF</button><button id="save">端末内に保存</button><button id="load">保存データを復元</button><button id="clear">全消去</button></div><p id="status" role="status"></p><small>氏名は入力しません。入力データは外部送信しません。保存は任意です。学校の情報管理規程に従って使用してください。</small></section></div><section id="trend" hidden><div class="trend-controls"><label>学年 <input id="tg" value="6"></label><label>組 <input id="tc" value="2"></label><label>教科 <input id="ts" value="英語"></label><p>Excelの点数部分を貼り付け（先頭行は満点、次の行から出席番号順。空欄は未受験、0は0点）。</p><textarea id="tp" placeholder="90&#9;70&#10;45&#9;20"></textarea><div class="actions"><button id="makeTrend">グラフ作成</button><button id="saveTrend">端末内保存</button><button id="loadTrend">復元</button><button onclick="window.print()">印刷・PDF</button></div><p id="trendStatus" role="status"></p></div><div id="trendPages"></div></section></main><script>
+[hidden]{display:none!important}.trend-page{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:12px 0}.trend-card{border:1px solid #aaa;padding:8px;min-width:0;break-inside:avoid}.trend-card svg{width:100%;height:auto}.trend-card h3{margin:0;font-size:15px}@media print{@page{size:A4 portrait;margin:10mm}body.trend-active main>h1,body.trend-active main>nav,.trend-controls{display:none!important}#trend{padding:0;margin:0} .trend-page{height:265mm;grid-template-rows:1fr 1fr;gap:5mm;margin:0;break-after:page}.trend-page:last-child{break-after:auto}.trend-card{overflow:hidden;display:flex;flex-direction:column;justify-content:center}.trend-card svg{max-height:95mm}}@media print{body.trend-active{margin:0!important;padding:0!important;background:white!important}body.trend-active main{width:100%!important;max-width:none!important;margin:0!important;padding:0!important}body.trend-active #trend,body.trend-active #trendPages{display:block!important;margin:0!important;padding:0!important;border:0!important;box-shadow:none!important;overflow:visible!important}body.trend-active .trend-page{display:block!important;position:relative!important;width:100%!important;height:250mm!important;margin:0!important;padding:0!important;break-inside:avoid!important;page-break-inside:avoid!important;break-after:page!important;page-break-after:always!important}body.trend-active .trend-page:last-child{break-after:auto!important;page-break-after:auto!important}body.trend-active .trend-card{position:absolute!important;display:flex!important;flex-direction:column!important;justify-content:center!important;width:48.5%!important;height:122mm!important;margin:0!important;padding:3mm!important;overflow:hidden!important;box-sizing:border-box!important;break-inside:avoid!important}body.trend-active .trend-card:nth-child(1){top:0;left:0}body.trend-active .trend-card:nth-child(2){top:0;right:0}body.trend-active .trend-card:nth-child(3){top:128mm;left:0}body.trend-active .trend-card:nth-child(4){top:128mm;right:0}body.trend-active .trend-card svg{display:block;width:100%!important;height:85mm!important;max-height:85mm!important;flex-shrink:0}body.trend-active .trend-card p{margin:2mm 0 0!important}body.trend-active .trend-card h3{margin:0 0 2mm!important}}@media print{body.trend-active .trend-page{height:230mm!important;break-after:auto!important;page-break-after:auto!important;break-inside:auto!important;page-break-inside:auto!important}body.trend-active .trend-page+.trend-page{break-before:page!important;page-break-before:always!important}body.trend-active .trend-card{height:110mm!important}body.trend-active .trend-card:nth-child(3),body.trend-active .trend-card:nth-child(4){top:116mm!important}body.trend-active .trend-card svg{height:78mm!important;max-height:78mm!important}}#englishReport{background:transparent;padding:0;box-shadow:none}
+#englishReport .er-panel{background:#fff;border-radius:18px;padding:18px;margin:12px 0;box-shadow:0 4px 15px #24364b12}
+.er-grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.er-paste{padding:12px;border:1px solid #dbe3ec;border-radius:12px;min-width:0}
+.er-paste h3{margin:0 0 8px;color:#245f9c}
+.er-paste:nth-child(2) h3{color:#31765e}
+#englishReport input[type=text]{width:min(100%,360px)}
+#englishReport input[type=number]{width:76px}
+#erTable input{width:100%!important;min-width:60px;padding:7px 3px}
+#erTable th,#erTable td{white-space:nowrap}
+#erTable .er-word{background:#e8f3ff}
+#erTable .er-color{background:#eaf5ed}
+#erTable .er-max{background:#fff5dc;font-weight:bold}
+#erTable .er-bad{background:#ffe2e2}
+#erTable th:first-child{position:sticky;left:0;z-index:1}
+#erTable td:first-child{position:sticky;left:0;background:#f3f6fa;z-index:1}
+.er-primary{background:#245f9c;color:#fff;border-color:#245f9c}
+#tabEnglish[aria-pressed=true]{background:#245f9c;color:#fff}
+.er-note{font-size:13px;color:#52647b;line-height:1.6}
+.er-sheet{background:#fff;padding:18px 24px;border:1px solid #c7d4e1;border-radius:10px;max-width:800px;margin:16px auto;break-inside:avoid}
+.er-sheet h2{margin:0;text-align:center;font-size:24px;line-height:1.25}
+.er-period{text-align:center;font-size:14px;margin:3px 0}
+.er-student{text-align:right;font-weight:bold;font-size:16px;margin:4px 0 8px}
+.er-chart-block{margin:8px 0 10px;border-top:1px solid #b7c3ce;padding-top:6px}
+.er-chart-title{font-size:16px;margin:0 0 3px;font-weight:bold}
+.er-chart{display:block;width:100%;height:auto;max-height:190px}
+.er-stats{display:flex;justify-content:space-between;gap:8px;font-size:13px;font-variant-numeric:tabular-nums}
+.er-stats span{display:inline-block}
+.er-stats strong{font-size:15px}
+.er-comment{border:1px solid #b7c3ce;border-radius:6px;padding:9px 12px;margin-top:8px}
+.er-comment h3{font-size:15px;margin:0 0 5px}
+.er-comment .er-message{font-size:14px;line-height:1.55;white-space:pre-wrap;overflow-wrap:anywhere;margin:0}
+.er-comment textarea{min-height:72px;width:100%;font-size:14px;margin:6px 0 0}
+.er-legend{font-size:11px;line-height:1.35;margin:6px 0 0;color:#435266}
+.er-page{display:block}
+@media(max-width:650px){.er-grid{grid-template-columns:1fr}.er-sheet{padding:12px 10px}.er-stats{flex-wrap:wrap;font-size:12px}.er-sheet h2{font-size:20px}}
+@media print{
+body.er-active{margin:0;padding:0;background:white}
+body.er-active main{max-width:none;margin:0;padding:0}
+body.er-active main>h1,body.er-active main>nav,body.er-active main>a,body.er-active .er-controls,body.er-active .er-edit{display:none!important}
+body.er-active #englishReport{display:block!important;padding:0;margin:0;box-shadow:none}
+body.er-active .er-page{display:block;width:100%;margin:0;padding:0;break-inside:avoid;page-break-inside:avoid}
+body.er-active .er-page+.er-page{break-before:page;page-break-before:always}
+body.er-active .er-sheet{margin:0;max-width:none;padding:4mm 5mm;border:1px solid #888;border-radius:0;color:#111;box-shadow:none}
+body.er-active .er-sheet h2{font-size:17pt}
+body.er-active .er-period{font-size:10pt}
+body.er-active .er-student{font-size:11pt}
+body.er-active .er-chart-title{font-size:11pt}
+body.er-active .er-chart{width:100%;height:44mm;max-height:none}
+body.er-active .er-stats{font-size:10pt}
+body.er-active .er-stats strong{font-size:11pt}
+body.er-active .er-comment h3{font-size:11pt}
+body.er-active .er-comment .er-message{font-size:10.5pt}
+body.er-active .er-legend{font-size:8pt}
+body.er-active .er-one .er-sheet{min-height:240mm;padding:9mm}
+body.er-active .er-one .er-chart{height:56mm}
+body.er-active .er-one .er-chart-block{margin:6mm 0}
+body.er-active .er-one .er-comment{margin-top:7mm;padding:4mm}
+body.er-active .er-two .er-sheet{height:132mm;padding:3mm 4mm}
+body.er-active .er-two .er-sheet+.er-sheet{margin-top:3mm}
+body.er-active .er-two .er-sheet h2{font-size:13pt}
+body.er-active .er-two .er-period,body.er-active .er-two .er-student{font-size:9pt;margin:1mm 0}
+body.er-active .er-two .er-chart-block{margin:1mm 0;padding-top:1mm}
+body.er-active .er-two .er-chart-title{font-size:9.5pt;margin:0}
+body.er-active .er-two .er-chart{height:31mm}
+body.er-active .er-two .er-stats,body.er-active .er-two .er-stats strong{font-size:9pt}
+body.er-active .er-two .er-comment{padding:1.5mm 2mm;margin-top:2mm}
+body.er-active .er-two .er-comment h3{font-size:9pt;margin:0 0 1mm}
+body.er-active .er-two .er-comment .er-message{font-size:9pt;line-height:1.35}
+body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
+}
+</style></head><body><main><a href="./index.html">← アプリ集へ戻る</a><h1>📊 得点率計算・比較</h1><nav class="controls actions"><button id="tabCalc">得点率計算</button><button id="tabCompare">得点率比較</button><button id="tabTrend">個人成績推移</button><button id="tabEnglish" aria-pressed="false">英語学習の記録</button></nav><div id="original"><section class="controls"><label>モード <select id="mode"><option value="2">2つのテストを比較</option><option value="1">1つのテスト</option></select></label><label>満点① <input id="m1" type="number" min="0.01" step="any" value="90"></label><label class="second">満点② <input id="m2" type="number" min="0.01" step="any" value="70"></label><label>人数 <input id="count" type="number" min="1" max="40" value="30"></label><p><small>空欄は欠席・未入力として集計から除外します。0点は集計します。</small></p><details><summary>Excelから一括入力</summary><p>1行に1人、比較時は2列をタブまたはカンマで区切って貼り付けます。</p><textarea id="paste" placeholder="60&#9;50&#10;10&#9;20"></textarea><button id="import">貼り付け内容を反映</button></details></section><section><div id="summary" aria-live="polite"></div><div class="scroll"><table><thead><tr><th>番号</th><th>得点①</th><th>得点率①</th><th class="second">得点②</th><th class="second">得点率②</th><th class="second">変化</th></tr></thead><tbody id="rows"></tbody></table></div></section><section class="controls"><div class="actions"><button id="csv">CSV出力</button><button id="print">印刷・PDF</button><button id="save">端末内に保存</button><button id="load">保存データを復元</button><button id="clear">全消去</button></div><p id="status" role="status"></p><small>氏名は入力しません。入力データは外部送信しません。保存は任意です。学校の情報管理規程に従って使用してください。</small></section></div><section id="trend" hidden><div class="trend-controls"><label>学年 <input id="tg" value="6"></label><label>組 <input id="tc" value="2"></label><label>教科 <input id="ts" value="英語"></label><p>Excelの点数部分を貼り付け（先頭行は満点、次の行から出席番号順。空欄は未受験、0は0点）。</p><textarea id="tp" placeholder="90&#9;70&#10;45&#9;20"></textarea><div class="actions"><button id="makeTrend">グラフ作成</button><button id="saveTrend">端末内保存</button><button id="loadTrend">復元</button><button onclick="window.print()">印刷・PDF</button></div><p id="trendStatus" role="status"></p></div><div id="trendPages"></div></section><section id="englishReport" hidden>
+  <div class="er-panel er-controls">
+    <h2>英語 学習の記録</h2>
+    <label>学年 <input id="erGrade" type="number" min="1" max="6" value="6"></label>
+    <label>組 <input id="erClass" type="number" min="1" max="20" value="2"></label>
+    <label>人数 <input id="erCount" type="number" min="1" max="40" value="30"></label>
+    <label>タイトル <input id="erTitle" type="text" value="後期前半 英語 学習の記録" maxlength="40"></label>
+    <label>期間 <input id="erPeriod" type="text" value="10月〜12月" maxlength="30"></label>
+    <div class="er-grid">
+      <div class="er-paste">
+        <h3>単語テスト</h3>
+        <label>実施回数 <input id="erWords" type="number" min="1" max="20" value="7"></label>
+        <textarea id="erWordPaste" aria-label="単語テスト Excel貼り付け" placeholder="Excelの満点行と得点行を貼り付け"></textarea>
+        <button id="erImportWord">単語テストを反映</button>
+      </div>
+      <div class="er-paste">
+        <h3>カラーテスト</h3>
+        <label>実施回数 <input id="erColors" type="number" min="1" max="20" value="2"></label>
+        <textarea id="erColorPaste" aria-label="カラーテスト Excel貼り付け" placeholder="Excelの満点行と得点行を貼り付け"></textarea>
+        <button id="erImportColor">カラーテストを反映</button>
+      </div>
+    </div>
+    <p class="er-note">Excelは先頭に各回の満点、次の行から出席番号順の得点だけを貼り付けてください。氏名・番号列は含めません。欠席・未受験は空欄、0点は「0」。欠番の行は残してください。下の表からも直接入力できます。</p>
+    <div class="scroll"><table id="erTable"></table></div>
+    <details><summary>メッセージの判定基準</summary>
+      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
+      <label>大きな変化（pt） <input id="erLarge" type="number" min="1" max="100" value="20" step="0.1"></label>
+      <label>小さな変化（pt） <input id="erSmall" type="number" min="0.1" max="99" value="5" step="0.1"></label>
+    </details>
+    <p><label>印刷レイアウト <select id="erLayout"><option value="1">A4縦・1人1枚</option><option value="2">A4縦・2人1枚</option></select></label></p>
+    <div class="actions"><button id="erGenerate" class="er-primary">学習の記録を作成</button><button id="erPrint">印刷・PDF保存</button><button id="erSave">端末内保存</button><button id="erLoad">復元</button><button id="erClear">この組のデータを消去</button><button id="erDemo">サンプル</button></div>
+    <p id="erStatus" role="status"></p>
+    <p class="er-note">氏名は登録しません。データやメッセージは端末内処理のみです。保存・復元は学年・組・期間ごと。成績はテスト難易度等にも左右されるため、配布前にメッセージを確認・編集してください。</p>
+  </div>
+  <div id="erReports"></div>
+</section>
+</main><script>
 const $=id=>document.getElementById(id),key='app-hub-score-rate-v1';let data=Array.from({length:40},()=>['','']);const n=()=>Math.max(1,Math.min(40,Math.trunc(Number($('count').value)||1)));const compare=()=>$('mode').value==='2';function rate(s,m){return String(s).trim()!==''&&Number.isFinite(Number(s))&&Number(m)>0&&Number(s)>=0&&Number(s)<=Number(m)?Number(s)/Number(m)*100:null}const fmt=v=>v===null?'—':v.toFixed(1)+'%';function calc(){let aa=[],bb=[],up=0,down=0,same=0;document.querySelectorAll('#rows tr').forEach((tr,i)=>{let a=rate(data[i][0],$('m1').value),b=rate(data[i][1],$('m2').value);tr.cells[2].textContent=fmt(a);tr.cells[4].textContent=fmt(b);tr.querySelectorAll('input').forEach((el,j)=>el.classList.toggle('bad',data[i][j]!==''&&(j?b:a)===null));let d=tr.cells[5];d.textContent='—';d.className='second'+(compare()?'':' hide');if(a!==null)aa.push(a);if(b!==null)bb.push(b);if(a!==null&&b!==null){let diff=b-a;if(Math.abs(diff)<1e-9){same++;d.textContent='→ 0.0';}else if(diff>0){up++;d.textContent='↑ +'+diff.toFixed(1);d.classList.add('up')}else{down++;d.textContent='↓ '+diff.toFixed(1);d.classList.add('down')}}});let avg=x=>fmt(x.length?x.reduce((a,b)=>a+b,0)/x.length:null);$('summary').textContent='平均① '+avg(aa)+'（'+aa.length+'人）'+(compare()?'　平均② '+avg(bb)+'（'+bb.length+'人）　↑ '+up+'人 ／ ↓ '+down+'人 ／ → '+same+'人':'');}function render(){let body=$('rows');body.replaceChildren();for(let i=0;i<n();i++){let tr=document.createElement('tr');tr.innerHTML='<td>'+(i+1)+'</td><td><input type="number" inputmode="decimal" min="0" step="any" aria-label="'+(i+1)+'番 得点1"></td><td></td><td class="second"><input type="number" inputmode="decimal" min="0" step="any" aria-label="'+(i+1)+'番 得点2"></td><td class="second"></td><td class="second"></td>';tr.querySelectorAll('input').forEach((el,j)=>{el.value=data[i][j];el.oninput=()=>{data[i][j]=el.value;calc()};el.onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();body.rows[i+1]?.querySelectorAll('input')[j]?.focus()}}});body.append(tr)}document.querySelectorAll('.second').forEach(el=>el.classList.toggle('hide',!compare()));calc()}$('mode').onchange=render;$('count').onchange=()=>{$('count').value=n();render()};$('m1').oninput=$('m2').oninput=calc;const status=s=>$('status').textContent=s;$('import').onclick=()=>{let lines=$('paste').value.replace(/\r/g,'').replace(/\n$/,'').split('\n');if(lines.length>40||lines.some(l=>l.split(/[\t,]/).length>(compare()?2:1)||l.split(/[\t,]/).some(x=>x.trim()!==''&&!Number.isFinite(Number(x))))){status('40行以内の数値データを貼り付けてください。');return}if(data.some(r=>r.some(Boolean))&&!confirm('現在の入力を置き換えますか？'))return;data=Array.from({length:40},(_,i)=>{let r=(lines[i]||'').split(/[\t,]/).map(x=>x.trim());return [r[0]||'',r[1]||'']});$('count').value=Math.max(1,lines.length);render();status('反映しました。')};$('save').onclick=()=>{try{localStorage.setItem(key,JSON.stringify({data,count:n(),mode:$('mode').value,m1:$('m1').value,m2:$('m2').value}));status('端末内に保存しました。')}catch(e){status('保存できませんでした。CSV出力をご利用ください。')}};$('load').onclick=()=>{try{let s=JSON.parse(localStorage.getItem(key));if(!s){status('保存データがありません。');return}if(!confirm('保存データで現在の入力を置き換えますか？'))return;data=s.data;['count','mode','m1','m2'].forEach(k=>$(k).value=s[k]);render();status('復元しました。')}catch(e){status('復元できませんでした。')}};$('clear').onclick=()=>{if(confirm('入力と端末内の保存データを消去しますか？')){data=Array.from({length:40},()=>['','']);try{localStorage.removeItem(key)}catch(e){}render();status('消去しました。')}};$('print').onclick=()=>window.print();$('csv').onclick=()=>{let lines=[compare()?['番号','得点①','得点率①','得点②','得点率②','変化（ポイント）']:['番号','得点①','得点率①']];for(let i=0;i<n();i++){let [x,y]=data[i],a=rate(x,$('m1').value),b=rate(y,$('m2').value);let row=[i+1,x,fmt(a)];if(compare())row.push(y,fmt(b),a===null||b===null?'':(b-a).toFixed(1));lines.push(row)}let url=URL.createObjectURL(new Blob(['\ufeff'+lines.map(r=>r.join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));let a=document.createElement('a');a.href=url;a.download='score-rates.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};render();
 
 function showTrend(on){$('original').hidden=on;$('trend').hidden=!on;document.body.classList.toggle('trend-active',on)}
@@ -10,4 +117,144 @@ $('tabTrend').onclick=()=>showTrend(true);
 function trendKey(){return 'app-hub-trend-v1:'+JSON.stringify(['tg','tc','ts'].map(k=>$(k).value.trim()))}
 function makeTrend(){const msg=$('trendStatus');const raw=$('tp').value.replace(/\r/g,'').replace(/\n$/,'');const rows=raw.split('\n').map(l=>l.split(l.includes('\t')?'\t':',').map(v=>v.trim()));const max=rows.shift().map(Number);if(!rows.length||max.some(v=>!Number.isFinite(v)||v<=0)||rows.some(r=>r.length>max.length||r.some((v,i)=>v!==''&&rate(v,max[i])===null))){msg.textContent='満点・得点の範囲を確認してください。';return false}const root=$('trendPages');root.replaceChildren();const ns='http://www.w3.org/2000/svg';function node(tag,attrs,txt){const e=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>e.setAttribute(k,v));if(txt!==undefined)e.textContent=txt;return e}rows.forEach((r,i)=>{if(i%4===0){const p=document.createElement('div');p.className='trend-page';root.append(p)}const card=document.createElement('article');card.className='trend-card';root.lastChild.append(card);const h=document.createElement('h3');h.textContent=$('tg').value+'年'+$('tc').value+'組 '+$('ts').value+' '+(i+1)+'番';card.append(h);const w=Math.max(320,max.length*45+45),svg=node('svg',{viewBox:'0 0 '+w+' 240',role:'img','aria-label':'得点率推移'});card.append(svg);for(let p=0;p<=100;p+=20){let y=175-p*1.4;svg.append(node('line',{x1:35,x2:w-10,y1:y,y2:y,stroke:'#bbb','stroke-dasharray':'3 3'}),node('text',{x:31,y:y+3,'text-anchor':'end','font-size':10},p+'%'))}let vals=[],pts=max.map((m,j)=>{const v=rate(r[j]??'',m);return {x:45+(w-65)*(j+.5)/max.length,y:175-(v??0)*1.4,v,m,j,star:v!==null&&Number(r[j])===m}}),segments=[],used=[];pts.forEach((p,j)=>{svg.append(node('text',{x:p.x,y:194,'text-anchor':'middle','font-size':10},(j+1)+'回'),node('text',{x:p.x,y:209,'text-anchor':'middle','font-size':10},p.v===null?'未受験':''));if(p.v===null)return;vals.push(p.v);const q=pts[j-1];if(q&&q.v!==null){segments.push([q,p]);svg.append(node('line',{x1:q.x,y1:q.y,x2:p.x,y2:p.y,stroke:'#222','stroke-width':2}))}});pts.filter(p=>p.v!==null).forEach(p=>svg.append(p.star?node('text',{x:p.x,y:p.y+6,'text-anchor':'middle','font-size':19,'font-weight':'bold',fill:'#b47c00',stroke:'#fff','stroke-width':3,'paint-order':'stroke'},'☆'):node('circle',{cx:p.x,cy:p.y,r:3,fill:'#222'})));function overlap(a,b){return a.l<b.r&&a.r>b.l&&a.t<b.b&&a.b>b.t}function lineHit(a,s){const [p,q]=s;let lo=0,hi=1;for(const [origin,d,min,max] of [[p.x,q.x-p.x,a.l-2,a.r+2],[p.y,q.y-p.y,a.t-2,a.b+2]]){if(!d){if(origin<min||origin>max)return false;continue}let u=(min-origin)/d,v=(max-origin)/d;lo=Math.max(lo,Math.min(u,v));hi=Math.min(hi,Math.max(u,v));if(lo>hi)return false}return true}const marks=pts.filter(p=>p.v!==null).map(p=>{let d=p.star?11:5;return {l:p.x-d,r:p.x+d,t:p.y-d,b:p.y+d}});pts.filter(p=>p.v!==null).forEach(p=>{const label=r[p.j]+'/'+p.m,t=node('text',{'font-size':10,'text-anchor':'middle',visibility:'hidden'},label);svg.append(t);const width=Math.max(label.length*5.8,t.getComputedTextLength())+6;let candidates=[];for(const dy of [-(p.star?20:13),p.star?20:13,-29,29,-42,42,-55,55,-68,68])for(const dx of [0,-12,12,-24,24]){let x=Math.max(36+width/2,Math.min(w-2-width/2,p.x+dx)),y=p.y+dy;let b={l:x-width/2,r:x+width/2,t:y-7,b:y+7};if(b.t<2||b.b>185)continue;let hits=used.filter(a=>overlap(a,b)).length*100+marks.filter(a=>overlap(a,b)).length*80+segments.filter(s=>lineHit(b,s)).length*40;candidates.push({x,y,b,cost:hits+Math.abs(dx)*.3+Math.abs(dy)*.2})}candidates.sort((a,b)=>a.cost-b.cost);const best=candidates[0]??{x:p.x,y:p.y-13,b:{l:p.x-width/2,r:p.x+width/2,t:p.y-20,b:p.y-6}};used.push(best.b);svg.insertBefore(node('rect',{x:best.b.l,y:best.b.t,width:width,height:14,rx:2,fill:'#fff'}),t);t.setAttribute('x',best.x);t.setAttribute('y',best.y+3.5);t.setAttribute('visibility','visible')});const foot=document.createElement('p');foot.style.fontSize='12px';foot.textContent=vals.length?'平均 '+(vals.reduce((a,b)=>a+b,0)/vals.length).toFixed(1)+'% ／ 初回比 '+(vals.length>1?(vals.at(-1)-vals[0]).toFixed(1)+'pt':'—'):'受験データなし';card.append(foot)});msg.textContent=rows.length+'人分を作成しました。';return true}
 $('makeTrend').onclick=makeTrend;$('saveTrend').onclick=()=>{if(makeTrend())try{localStorage.setItem(trendKey(),$('tp').value);$('trendStatus').textContent='保存しました。'}catch(e){$('trendStatus').textContent='保存できませんでした。'}};$('loadTrend').onclick=()=>{try{const s=localStorage.getItem(trendKey());if(s===null){$('trendStatus').textContent='保存データなし';return}if(confirm('入力を保存データで置き換えますか？')){$('tp').value=s;makeTrend()}}catch(e){$('trendStatus').textContent='復元できませんでした。'}};
+</script><script>
+(()=>{
+'use strict';
+const e=id=>document.getElementById(id);
+const ns='http://www.w3.org/2000/svg';
+const el=(tag,text,cls)=>{const x=document.createElement(tag);if(text!==undefined)x.textContent=text;if(cls)x.className=cls;return x};
+const sv=(tag,attrs,text)=>{const x=document.createElementNS(ns,tag);Object.entries(attrs).forEach(([k,v])=>x.setAttribute(k,String(v)));if(text!==undefined)x.textContent=text;return x};
+const clamp=(value,min,max,fallback)=>Math.min(max,Math.max(min,Math.trunc(Number(value)||fallback)));
+const fields=['erGrade','erClass','erCount','erTitle','erPeriod','erWords','erColors','erLarge','erSmall','erLayout'];
+const storeKey=()=> 'app-hub-english-report-v1:'+JSON.stringify([e('erGrade').value,e('erClass').value,e('erPeriod').value.trim()]);
+const kinds=['word','color'];
+const labels={word:'単語テスト',color:'カラーテスト'};
+const inputCount={word:'erWords',color:'erColors'};
+const pasteId={word:'erWordPaste',color:'erColorPaste'};
+const newMatrix=(cols,rows)=>Array.from({length:rows+1},()=>Array(cols).fill(''));
+let matrix={word:newMatrix(7,30),color:newMatrix(2,30)}, edits={};
+function dimensions(){return {rows:clamp(e('erCount').value,1,40,30),word:clamp(e('erWords').value,1,20,7),color:clamp(e('erColors').value,1,20,2)}}
+function say(t){e('erStatus').textContent=t}
+function dirty(){e('erReports').replaceChildren();say('入力を変更しました。「学習の記録を作成」を押してください。')}
+function resize(){const d=dimensions();e('erCount').value=d.rows;e('erWords').value=d.word;e('erColors').value=d.color;
+ for(const k of kinds){let old=matrix[k];matrix[k]=newMatrix(d[k],d.rows);matrix[k].forEach((r,i)=>r.forEach((_,j)=>r[j]=old[i]?.[j]??''))}
+ drawInput();dirty()
+}
+function drawInput(){
+ const d=dimensions(), table=e('erTable');table.replaceChildren();
+ const head=el('thead'),r0=el('tr'),r1=el('tr');
+ const num=el('th','番号');num.rowSpan=2;r0.append(num);
+ for(const k of kinds){const th=el('th',labels[k],'er-'+k);th.colSpan=d[k];r0.append(th);for(let j=0;j<d[k];j++)r1.append(el('th',(j+1)+'回','er-'+k))}
+ head.append(r0,r1);table.append(head);
+ const body=el('tbody');for(let i=0;i<=d.rows;i++){
+ const tr=el('tr');tr.append(el('td',i===0?'満点':i+'番',i===0?'er-max':''));
+ for(const k of kinds)for(let j=0;j<d[k];j++){
+ const td=el('td',undefined,i===0?'er-max':'');const inp=el('input');inp.type='number';inp.min=i===0?'0.01':'0';inp.step='any';inp.inputMode='decimal';inp.value=matrix[k][i][j];inp.setAttribute('aria-label',labels[k]+' '+(j+1)+'回 '+(i===0?'満点':i+'番'));inp.dataset.kind=k;inp.dataset.row=i;inp.dataset.col=j;inp.oninput=()=>{matrix[k][i][j]=inp.value;dirty()};inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();table.querySelector('input[data-kind="'+k+'"][data-row="'+(i+1)+'"][data-col="'+j+'"]')?.focus()}};td.append(inp);tr.append(td)
+ }body.append(tr)}table.append(body)
+}
+function importPaste(k){
+ const raw=e(pasteId[k]).value.replace(/\r/g,'').replace(/\n$/,'');
+ if(!raw.trim()){say(labels[k]+'のデータを貼り付けてください。');return}
+ const sep=raw.includes('\t')?'\t':',', lines=raw.split('\n').map(x=>x.split(sep).map(s=>s.trim())),d=dimensions();
+ if(lines[0].length!==d[k]||lines.length>d.rows+1||lines.some(r=>r.length>d[k])){say(labels[k]+'は満点行'+d[k]+'列、得点行'+d.rows+'人以内にしてください。');return}
+ if(lines[0].some(x=>!x||!Number.isFinite(Number(x))||Number(x)<=0)||lines.slice(1).some(r=>r.some((x,j)=>x!==''&&(!Number.isFinite(Number(x))||Number(x)<0||Number(x)>Number(lines[0][j]))))){say(labels[k]+'の満点・得点に不正な数値があります。氏名・番号列を除いてください。');return}
+ if(matrix[k].some(r=>r.some(x=>x!==''))&&!confirm(labels[k]+'の現在の入力を置き換えますか？'))return;
+ matrix[k]=newMatrix(d[k],d.rows);lines.forEach((r,i)=>r.forEach((x,j)=>matrix[k][i][j]=x));
+ e(pasteId[k]).value='';drawInput();dirty();say(labels[k]+'：'+(lines.length-1)+'人分を反映しました。残りは空欄です。')
+}
+function validate(){
+ const d=dimensions();if(!e('erTitle').value.trim()||!e('erPeriod').value.trim()||!e('erGrade').checkValidity()||!e('erClass').checkValidity()||!e('erGrade').value||!e('erClass').value)throw Error('学年・組・タイトル・期間を確認してください。');
+ const lo=Number(e('erSmall').value),hi=Number(e('erLarge').value);if(!(lo>0&&hi>lo&&hi<=100))throw Error('判定基準は 0 < 小さな変化 < 大きな変化 ≤ 100 にしてください。');
+ e('erTable').querySelectorAll('.er-bad').forEach(x=>x.classList.remove('er-bad'));
+ for(const k of kinds){if(matrix[k].length!==d.rows+1||matrix[k][0].length!==d[k])throw Error('人数・回数を確定してください。');
+ for(let i=0;i<=d.rows;i++)for(let j=0;j<d[k];j++){const x=matrix[k][i][j],m=Number(matrix[k][0][j]),v=Number(x);if((i===0&&(!x||!Number.isFinite(v)||v<=0))||(i>0&&x!==''&&(!Number.isFinite(v)||v<0||v>m))){const input=e('erTable').querySelector('input[data-kind="'+k+'"][data-row="'+i+'"][data-col="'+j+'"]');input?.classList.add('er-bad');input?.focus();throw Error(labels[k]+' '+(j+1)+'回 '+(i===0?'満点':i+'番')+'を確認してください。')}}}
+}
+const avg=a=>a.reduce((x,y)=>x+y,0)/a.length;
+function stats(max,row){const rates=row.map((v,j)=>v===''?null:Number(v)/Number(max[j])*100),all=rates.filter(x=>x!==null),n=Math.min(3,Math.floor(rates.length/2)),early=rates.slice(0,n).filter(x=>x!==null),late=n?rates.slice(-n).filter(x=>x!==null):[],before=early.length?avg(early):null,after=late.length?avg(late):null,delta=before===null||after===null?null:after-before;
+ return {rates,mean:all.length?avg(all):null,delta,full:all.filter(x=>x===100).length,before,after,n,valid:all.length}
+}
+const rounded=x=>Math.abs(x)<0.05?'0.0':x.toFixed(1),percent=x=>x===null?'—':rounded(x)+'%',change=x=>x===null?'判定なし':(Number(rounded(x))>0?'+':'')+rounded(x)+'pt';
+function band(d){if(d===null)return null;const lo=Number(e('erSmall').value),hi=Number(e('erLarge').value);return d>=hi?0:d>=lo?1:d>-lo?2:d>-hi?3:4}
+function message(w,c){
+ const a=band(w.delta),b=band(c.delta),high=s=>s.before!==null&&s.after!==null&&s.before>=90&&s.after>=90&&s.delta>-Number(e('erSmall').value);
+ if(high(w)&&high(c))return '単語テストもカラーテストも、高い得点率を維持できていますね。これまでに身につけた英語の力を自信にして、授業で学んだ表現をさらに使っていきましょう。';
+ const words=['単語テストの得点率が大きく伸びましたね。','単語テストの得点率が上がってきましたね。','単語テストでは今の力を土台に、さらに使える単語を増やしましょう。','単語の復習を少しずつ積み重ねていきましょう。','まずは覚えた単語を一つずつ確かめ、できることを増やしていきましょう。'];
+ const colors=['カラーテストにも大きな伸びが表れています。単語の学習や日頃の授業で学んだことをこれからも大切にしましょう。','カラーテストにも伸びが表れています。単語の学習や日頃の授業で身につけた力をさらに生かしていきましょう。','カラーテストでは今の力を土台に、単語や授業で学んだ表現を使ってみましょう。','単語の学習と日頃の授業で学んだことを振り返り、次のカラーテストにつなげましょう。','単語や授業で学んだ表現を一つずつ復習し、次のカラーテストに向けて基礎を積み重ねましょう。'];
+ let first=high(w)?'単語テストで高い得点率を維持できていますね。':a===null?(w.valid?'単語テストは今の記録をもとに、次の学習につなげましょう。':'単語テストの記録はこれから確認していきましょう。'):words[a];
+ let second=high(c)?'カラーテストでも高い得点率を維持できています。単語の学習や日頃の授業で学んだことを大切にしましょう。':b===null?(c.valid?'カラーテストは受験した記録を振り返り、単語や授業の学習を次につなげましょう。':'カラーテストの記録もこれから確認し、日頃の授業で学んだことを大切にしましょう。'):colors[b];
+ if(a===null&&b===null&&!w.valid&&!c.valid)return 'まだテストの記録がありません。これから一つずつ学習を振り返り、できることを増やしていきましょう。';
+ if(a!==null&&b!==null&&!high(w)&&!high(c)){
+   if(a<=1&&b<=1) return first+(b===0?'カラーテストでも大きく伸びています。':'カラーテストにも伸びが表れています。')+'単語の学習や日頃の授業で身につけた力を、これからも生かしていきましょう。';
+   if(a<=1&&b>=2) return first+'覚えた単語を授業で学んだ表現と結びつけ、'+(b===2?'さらにカラーテストの得点率を伸ばしていきましょう。':'間違えた問題を振り返って、次のカラーテストにつなげましょう。');
+   if(a>=2&&b<=1) return (b===0?'カラーテストで大きな伸びが表れていますね。':'カラーテストの得点率が上がってきましたね。')+'日頃の授業で学んだことを大切にしながら、'+(a===2?'さらに使える単語を増やしていきましょう。':a===3?'単語の復習も積み重ねていきましょう。':'まずは覚えた単語を一つずつ確かめていきましょう。');
+   if(a===2&&b===2) return 'これまでに身につけた英語の力を土台にしましょう。単語の学習と日頃の授業で学んだ表現を結びつけ、次の目標に向かって学習を続けていきましょう。';
+   if(a>=3&&b>=3) return (a===4||b===4?'まずは分からなかった単語や授業で学んだ表現を、一つずつ確かめていきましょう。':'単語の復習と授業で学んだことの振り返りを大切にしましょう。')+'小さな積み重ねを、次のカラーテストや英語の学習につなげていきましょう。';
+ }
+ return first+second
+}
+function graph(max,row,s,k){
+ const count=max.length,W=Math.max(650,count*56+80),H=166,x=j=>52+(W-72)*(j+.5)/count,y=v=>122-v*.82,theme=k==='word'?'#315f91':'#31765e',svg=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'er-chart',role:'img','aria-label':labels[k]+' 得点率のグラフ'});
+ for(const v of [0,25,50,75,100])svg.append(sv('line',{x1:44,x2:W-8,y1:y(v),y2:y(v),stroke:'#c8cdd2','stroke-dasharray':'3 4'}),sv('text',{x:38,y:y(v)+4,'text-anchor':'end','font-size':12,fill:'#333'},v+'%'));
+ const pts=s.rates.map((v,j)=>v===null?null:{x:x(j),y:y(v),star:Number(row[j])===Number(max[j])});
+ pts.forEach((p,j)=>{const prev=pts[j-1];if(p&&prev)svg.append(sv('line',{x1:prev.x,y1:prev.y,x2:p.x,y2:p.y,stroke:theme,'stroke-width':2.2,'stroke-linecap':'round'}))});
+ pts.forEach((p,j)=>{
+   svg.append(sv('text',{x:x(j),y:150,'text-anchor':'middle','font-size':12,fill:'#333'},(j+1)+'回'));
+   if(!p){svg.append(sv('text',{x:x(j),y:163,'text-anchor':'middle','font-size':10,fill:'#555'},'未受験'));return}
+   if(p.star){const star=Array.from({length:10},(_,i)=>{const t=-Math.PI/2+i*Math.PI/5,r=i%2?3.4:7.4;return (p.x+Math.cos(t)*r)+','+(p.y+Math.sin(t)*r)}).join(' ');svg.append(sv('polygon',{points:star,fill:'#fff',stroke:'#a16d00','stroke-width':1.8}))}
+   else svg.append(sv('circle',{cx:p.x,cy:p.y,r:3.4,fill:theme}));
+   const label=row[j]+'/'+max[j],cell=(W-72)/count,half=Math.min(cell*.44,label.length*4.1+3);
+   let min=p.y,maxY=p.y;
+   for(const q of [pts[j-1],pts[j+1]])if(q){const edge=p.y+(q.y-p.y)*Math.min(1,half/Math.abs(q.x-p.x));min=Math.min(min,edge);maxY=Math.max(maxY,edge)}
+   const pad=p.star?10:6;
+   const top=min-pad-8,bot=maxY+pad+8;
+   const cy=(top>=9&&(bot>133||p.y-top<=bot-p.y))?top:bot<=133?bot:top;
+   const width=half*2;
+   svg.append(sv('rect',{x:p.x-half,y:cy-7,width,height:14,rx:2,fill:'#fff'}));
+   const attrs={x:p.x,y:cy+4,'text-anchor':'middle','font-size':13,'font-weight':'bold',fill:'#20252d'};
+   if(label.length*7.5>width-4){attrs.textLength=Math.max(8,width-4);attrs.lengthAdjust='spacingAndGlyphs'}
+   svg.append(sv('text',attrs,label));
+ });return svg
+}
+function block(k,max,row,s){
+ const box=el('div',undefined,'er-chart-block');box.append(el('h3',labels[k],'er-chart-title'),graph(max,row,s,k));
+ const info=el('div',undefined,'er-stats');
+ for(const [label,value] of [['平均得点率 ',percent(s.mean)],['伸び ',change(s.delta)],['満点 ',s.full+'回']]){let span=el('span',label);span.append(el('strong',value));info.append(span)}
+ box.append(info);return box
+}
+function generate(){
+ try{validate()}catch(err){e('erReports').replaceChildren();say(err.message);return false}
+ const d=dimensions(),root=e('erReports'),layout=Number(e('erLayout').value),prefix=storeKey();root.replaceChildren();root.className=layout===2?'er-two':'er-one';let page;
+ for(let i=1;i<=d.rows;i++){
+ if((i-1)%layout===0){page=el('div',undefined,'er-page');root.append(page)}
+ const w=stats(matrix.word[0],matrix.word[i]),c=stats(matrix.color[0],matrix.color[i]);
+ const signature=JSON.stringify([prefix,matrix.word[0],matrix.word[i],matrix.color[0],matrix.color[i],e('erLarge').value,e('erSmall').value]);
+ const auto=message(w,c),saved=edits[i],content=saved?.signature===signature?saved.text:auto;
+ const sheet=el('article',undefined,'er-sheet');
+ sheet.append(el('h2',e('erTitle').value),el('p',e('erPeriod').value,'er-period'),el('p',e('erGrade').value+'年'+e('erClass').value+'組　'+i+'番','er-student'),block('word',matrix.word[0],matrix.word[i],w),block('color',matrix.color[0],matrix.color[i],c));
+ const comment=el('div',undefined,'er-comment'),body=el('p',content,'er-message'),area=el('textarea');area.className='er-edit';area.maxLength=160;area.value=content;area.setAttribute('aria-label',i+'番 総合メッセージ編集');
+ area.oninput=()=>{body.textContent=area.value;edits[i]={signature,text:area.value}};
+ const reset=el('button','自動メッセージに戻す','er-edit');reset.onclick=()=>{delete edits[i];area.value=auto;body.textContent=auto};
+ comment.append(el('h3','先生からのメッセージ'),body,area,reset);
+ sheet.append(comment,el('p','☆＝満点　伸び＝最初と最後の平均得点率の差（各最大3回、単語'+w.n+'回・カラー'+c.n+'回ずつ。空欄は除く）','er-legend'));
+ page.append(sheet)
+ }
+ say(d.rows+'人分・'+Math.ceil(d.rows/layout)+'枚を作成しました。メッセージを確認してから印刷してください。');return true
+}
+function save(){if(!generate())return;try{localStorage.setItem(storeKey(),JSON.stringify({fields:Object.fromEntries(fields.map(f=>[f,e(f).value])),matrix,edits}));say('この組・期間のデータを端末内に保存しました。')}catch(err){say('端末内に保存できませんでした。')}}
+function load(){try{const raw=localStorage.getItem(storeKey());if(!raw){say('この学年・組・期間の保存データはありません。');return}if(!confirm('現在の入力を保存データで置き換えますか？'))return;const o=JSON.parse(raw);fields.forEach(f=>{if(o.fields[f]!==undefined)e(f).value=o.fields[f]});matrix=o.matrix;edits=o.edits||{};drawInput();generate()}catch(err){say('復元できませんでした。')}}
+function clear(){if(!confirm('この学年・組・期間の入力と端末内の保存データを削除しますか？'))return;try{localStorage.removeItem(storeKey())}catch(err){}const d=dimensions();matrix={word:newMatrix(d.word,d.rows),color:newMatrix(d.color,d.rows)};edits={};kinds.forEach(k=>e(pasteId[k]).value='');drawInput();dirty();say('消去しました。')}
+function demo(){
+ if(matrix.word.some(r=>r.some(Boolean))||matrix.color.some(r=>r.some(Boolean)))if(!confirm('現在の入力をサンプルに置き換えますか？保存済みデータは上書きしません。'))return;
+ e('erCount').value=4;e('erWords').value=7;e('erColors').value=2;
+ matrix={word:[[90,70,60,65,50,50,70],[45,35,30,45,45,50,70],[90,70,60,65,50,50,70],[80,60,50,55,20,15,10],[20,'',15,25,25,20,40]],color:[[80,100],[40,80],[80,100],[72,50],[0,'']]};for(const k of kinds)matrix[k]=matrix[k].map(r=>r.map(String));edits={};drawInput();generate();say('架空のサンプル4人分を作成しました。保存せずに確認できます。')
+}
+['erCount','erWords','erColors'].forEach(f=>e(f).onchange=()=>{const d=dimensions();if((d.rows<matrix.word.length-1||d.word<matrix.word[0].length||d.color<matrix.color[0].length)&&!confirm('人数・回数を減らすと範囲外の入力が消えます。続けますか？')){e('erCount').value=matrix.word.length-1;e('erWords').value=matrix.word[0].length;e('erColors').value=matrix.color[0].length;return}resize()});
+['erTitle','erGrade','erClass','erPeriod','erLarge','erSmall','erLayout'].forEach(f=>e(f).onchange=dirty);
+e('erImportWord').onclick=()=>importPaste('word');e('erImportColor').onclick=()=>importPaste('color');
+e('erGenerate').onclick=generate;e('erPrint').onclick=()=>{if(generate())window.print()};e('erSave').onclick=save;e('erLoad').onclick=load;e('erClear').onclick=clear;e('erDemo').onclick=demo;
+const tabs=['tabCalc','tabCompare','tabTrend'];
+tabs.forEach(id=>{const old=e(id).onclick;e(id).onclick=()=>{e('englishReport').hidden=true;document.body.classList.remove('er-active');e('tabEnglish').setAttribute('aria-pressed','false');old()}});
+e('tabEnglish').onclick=()=>{e('original').hidden=true;e('trend').hidden=true;e('englishReport').hidden=false;document.body.classList.remove('trend-active');document.body.classList.add('er-active');e('tabEnglish').setAttribute('aria-pressed','true')};
+drawInput();
+})();
 </script></body></html>
