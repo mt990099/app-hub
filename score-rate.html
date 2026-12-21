@@ -96,7 +96,7 @@ body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
     <p class="er-note">Excelは先頭に各回の満点、次の行から出席番号順の得点だけを貼り付けてください。氏名・番号列は含めません。欠席・未受験は空欄、0点は「0」。欠番の行は残してください。下の表からも直接入力できます。</p>
     <div class="scroll"><table id="erTable"></table></div>
     <details><summary>メッセージの判定基準</summary>
-      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
+      <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
       <label>大きな変化（pt） <input id="erLarge" type="number" min="1" max="100" value="20" step="0.1"></label>
       <label>小さな変化（pt） <input id="erSmall" type="number" min="0.1" max="99" value="5" step="0.1"></label>
     </details>
@@ -175,7 +175,7 @@ function stats(max,row){const rates=row.map((v,j)=>v===''?null:Number(v)/Number(
 }
 const rounded=x=>Math.abs(x)<0.05?'0.0':x.toFixed(1),percent=x=>x===null?'—':rounded(x)+'%',change=x=>x===null?'判定なし':(Number(rounded(x))>0?'+':'')+rounded(x)+'pt';
 function band(d){if(d===null)return null;const lo=Number(e('erSmall').value),hi=Number(e('erLarge').value);return d>=hi?0:d>=lo?1:d>-lo?2:d>-hi?3:4}
-function message(w,c){
+function baseMessage(w,c){
  const a=band(w.delta),b=band(c.delta),high=s=>s.before!==null&&s.after!==null&&s.before>=90&&s.after>=90&&s.delta>-Number(e('erSmall').value);
  if(high(w)&&high(c))return '単語テストもカラーテストも、高い得点率を維持できていますね。これまでに身につけた英語の力を自信にして、授業で学んだ表現をさらに使っていきましょう。';
  const words=['単語テストの得点率が大きく伸びましたね。','単語テストの得点率が上がってきましたね。','単語テストでは今の力を土台に、さらに使える単語を増やしましょう。','単語の復習を少しずつ積み重ねていきましょう。','まずは覚えた単語を一つずつ確かめ、できることを増やしていきましょう。'];
@@ -191,6 +191,10 @@ function message(w,c){
    if(a>=3&&b>=3) return (a===4||b===4?'まずは分からなかった単語や授業で学んだ表現を、一つずつ確かめていきましょう。':'単語の復習と授業で学んだことの振り返りを大切にしましょう。')+'小さな積み重ねを、次のカラーテストや英語の学習につなげていきましょう。';
  }
  return first+second
+}
+function message(w,c){
+ const base=baseMessage(w,c);
+ return w.valid>0&&w.mean!==null&&w.mean<40?base+'単語は一つずつ覚えていくことが大切です。少しずつ覚えた単語を増やしていきましょう。':base;
 }
 function graph(max,row,s,k){
  const count=max.length,W=Math.max(650,count*56+80),H=166,x=j=>52+(W-72)*(j+.5)/count,y=v=>122-v*.82,theme=k==='word'?'#315f91':'#31765e',svg=sv('svg',{viewBox:'0 0 '+W+' '+H,class:'er-chart',role:'img','aria-label':labels[k]+' 得点率のグラフ'});
