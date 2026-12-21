@@ -6,6 +6,9 @@
 .er-paste{padding:12px;border:1px solid #dbe3ec;border-radius:12px;min-width:0}
 .er-paste h3{margin:0 0 8px;color:#245f9c}
 .er-paste:nth-child(2) h3{color:#31765e}
+.er-paste-range{display:flex;flex-wrap:wrap;gap:2px}
+.er-paste-option{display:flex;align-items:center;gap:7px;margin:5px 5px 10px;font-size:14px}
+.er-paste-option input{width:auto;margin:0;accent-color:#245f9c}
 #englishReport input[type=text]{width:min(100%,360px)}
 #englishReport input[type=number]{width:76px}
 #erTable input{width:100%!important;min-width:60px;padding:7px 3px}
@@ -83,17 +86,21 @@ body.er-active .er-two .er-legend{font-size:7.5pt;margin:1mm 0 0}
       <div class="er-paste">
         <h3>単語テスト</h3>
         <label>実施回数 <input id="erWords" type="number" min="1" max="20" value="7"></label>
-        <textarea id="erWordPaste" aria-label="単語テスト Excel貼り付け" placeholder="Excelの満点行と得点行を貼り付け"></textarea>
+        <div class="er-paste-range"><label>開始回 <input id="erWordStart" type="number" min="1" max="7" value="1"></label><label>貼付回数 <input id="erWordLength" type="number" min="1" max="7" value="7"></label></div>
+        <label class="er-paste-option"><input type="checkbox" id="erWordHasMax" checked> 先頭行に満点を含める</label>
+        <textarea id="erWordPaste" aria-label="単語テスト Excel貼り付け" placeholder="Excelから複数列をコピーして貼り付け"></textarea>
         <button id="erImportWord">単語テストを反映</button>
       </div>
       <div class="er-paste">
         <h3>カラーテスト</h3>
         <label>実施回数 <input id="erColors" type="number" min="1" max="20" value="2"></label>
-        <textarea id="erColorPaste" aria-label="カラーテスト Excel貼り付け" placeholder="Excelの満点行と得点行を貼り付け"></textarea>
+        <div class="er-paste-range"><label>開始回 <input id="erColorStart" type="number" min="1" max="2" value="1"></label><label>貼付回数 <input id="erColorLength" type="number" min="1" max="2" value="2"></label></div>
+        <label class="er-paste-option"><input type="checkbox" id="erColorHasMax" checked> 先頭行に満点を含める</label>
+        <textarea id="erColorPaste" aria-label="カラーテスト Excel貼り付け" placeholder="Excelから複数列をコピーして貼り付け"></textarea>
         <button id="erImportColor">カラーテストを反映</button>
       </div>
     </div>
-    <p class="er-note">Excelは先頭に各回の満点、次の行から出席番号順の得点だけを貼り付けてください。氏名・番号列は含めません。欠席・未受験は空欄、0点は「0」。欠番の行は残してください。下の表からも直接入力できます。</p>
+    <p class="er-note">Excelで指定回数分の列を横に並べ、出席番号順にコピーしてください。満点行がない場合はチェックを外します。下の入力表でも、貼り付けたい範囲の左上のセルを選択し、複数行・複数列（単語・カラーをまたいでも可）を直接貼り付けられます。氏名・番号列は含めず、欠席・未受験は空欄、0点は「0」。欠番の行は残してください。貼り付け範囲外の入力は保持します。</p>
     <div class="scroll"><table id="erTable"></table></div>
     <details><summary>メッセージの判定基準</summary>
       <p class="er-note">最初と最後のテストの得点率の平均差（最大各3回、重複なし）で分類します。前後どちらかの受験がない場合は判定しません。単語テストの平均得点率が40%未満の場合は、単語を一つずつ覚えることを励ます文章を追加します（未受験は除く）。第7回は第1〜6回のまとめテストです。第7回が60%未満、または第1〜6回の平均（3回以上受験）より20pt以上低い場合は、第1〜7回全体の振り返りを励ます文章を追加します。第7回が未受験の場合は追加しません。児童には判定区分を表示せず、総合メッセージだけを印刷します。</p>
@@ -131,6 +138,14 @@ const kinds=['word','color'];
 const labels={word:'単語テスト',color:'カラーテスト'};
 const inputCount={word:'erWords',color:'erColors'};
 const pasteId={word:'erWordPaste',color:'erColorPaste'};
+const pasteCap={word:'Word',color:'Color'};
+const pasteLimits={word:7,color:2};
+function syncPasteRanges(k){
+ const n=dimensions()[k], cap=pasteCap[k], start=e('er'+cap+'Start'), length=e('er'+cap+'Length'), previous=pasteLimits[k];
+ const oldStart=Number(start.value)||1, oldLength=Number(length.value)||1, wasAll=oldLength===Math.max(1,previous-oldStart+1);
+ const a=clamp(oldStart,1,n,1), remaining=n-a+1;
+ start.max=n;start.value=a;length.max=remaining;length.value=wasAll?remaining:clamp(oldLength,1,remaining,remaining);pasteLimits[k]=n;
+}
 const newMatrix=(cols,rows)=>Array.from({length:rows+1},()=>Array(cols).fill(''));
 let matrix={word:newMatrix(7,30),color:newMatrix(2,30)}, edits={};
 function dimensions(){return {rows:clamp(e('erCount').value,1,40,30),word:clamp(e('erWords').value,1,20,7),color:clamp(e('erColors').value,1,20,2)}}
@@ -141,7 +156,7 @@ function resize(){const d=dimensions();e('erCount').value=d.rows;e('erWords').va
  drawInput();dirty()
 }
 function drawInput(){
- const d=dimensions(), table=e('erTable');table.replaceChildren();
+ const d=dimensions(), table=e('erTable');kinds.forEach(syncPasteRanges);table.replaceChildren();
  const head=el('thead'),r0=el('tr'),r1=el('tr');
  const num=el('th','番号');num.rowSpan=2;r0.append(num);
  for(const k of kinds){const th=el('th',labels[k],'er-'+k);th.colSpan=d[k];r0.append(th);for(let j=0;j<d[k];j++)r1.append(el('th',k==='word'&&j===6?'7回まとめ':(j+1)+'回','er-'+k))}
@@ -149,18 +164,38 @@ function drawInput(){
  const body=el('tbody');for(let i=0;i<=d.rows;i++){
  const tr=el('tr');tr.append(el('td',i===0?'満点':i+'番',i===0?'er-max':''));
  for(const k of kinds)for(let j=0;j<d[k];j++){
- const td=el('td',undefined,i===0?'er-max':'');const inp=el('input');inp.type='number';inp.min=i===0?'0.01':'0';inp.step='any';inp.inputMode='decimal';inp.value=matrix[k][i][j];inp.setAttribute('aria-label',labels[k]+' '+(j+1)+'回 '+(i===0?'満点':i+'番'));inp.dataset.kind=k;inp.dataset.row=i;inp.dataset.col=j;inp.oninput=()=>{matrix[k][i][j]=inp.value;dirty()};inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();table.querySelector('input[data-kind="'+k+'"][data-row="'+(i+1)+'"][data-col="'+j+'"]')?.focus()}};td.append(inp);tr.append(td)
+ const td=el('td',undefined,i===0?'er-max':'');const inp=el('input');inp.type='number';inp.min=i===0?'0.01':'0';inp.step='any';inp.inputMode='decimal';inp.value=matrix[k][i][j];inp.setAttribute('aria-label',labels[k]+' '+(j+1)+'回 '+(i===0?'満点':i+'番'));inp.dataset.kind=k;inp.dataset.row=i;inp.dataset.col=j;inp.oninput=()=>{matrix[k][i][j]=inp.value;dirty()};inp.onpaste=ev=>{const raw=ev.clipboardData?.getData('text/plain');if(raw&&/[\t\r\n,]/.test(raw)){ev.preventDefault();const lines=parseExcel(raw);applyPaste(lines,i,(k==='word'?0:d.word)+j,Math.max(...lines.map(r=>r.length)),'入力表')}};inp.onkeydown=ev=>{if(ev.key==='Enter'){ev.preventDefault();table.querySelector('input[data-kind="'+k+'"][data-row="'+(i+1)+'"][data-col="'+j+'"]')?.focus()}};td.append(inp);tr.append(td)
  }body.append(tr)}table.append(body)
 }
+function parseExcel(raw){
+ const normalized=raw.replace(/\r\n?/g,'\n').replace(/\n$/,'');
+ const sep=normalized.includes('\t')?'\t':',';
+ return normalized.split('\n').map(line=>line.split(sep).map(x=>x.trim()));
+}
+function applyPaste(lines,startRow,startCol,width,label,requireMax=false){
+ const d=dimensions(),total=d.word+d.color;
+ if(!lines.length||!width||startRow<0||startCol<0||startRow+lines.length>d.rows+1||startCol+width>total||lines.some(r=>r.length>width)){say(label+'：貼り付け範囲が設定した人数・回数を超えています。');return false}
+ if(!lines.some(r=>r.some(x=>x!==''))){say(label+'：数値を貼り付けてください。');return false}
+ const col=(j)=>j<d.word?['word',j]:['color',j-d.word];
+ const next={word:matrix.word.map(r=>r.slice()),color:matrix.color.map(r=>r.slice())};let changed=0,overwrites=0;
+ for(let i=0;i<lines.length;i++)for(let j=0;j<width;j++){
+   const [k,idx]=col(startCol+j),row=startRow+i,x=lines[i][j]??'',v=Number(x);
+   if((row===0&&requireMax&&x==='')||(x!==''&&(!Number.isFinite(v)||v<0||(row===0&&v<=0)))){say(label+'：'+labels[k]+' '+(idx+1)+'回 '+(row===0?'満点':row+'番')+'に不正な数値があります。氏名・番号列を除いてください。');return false}
+   const old=next[k][row][idx];if(x!==old){changed++;if(old!=='')overwrites++}next[k][row][idx]=x;
+ }
+ for(let j=0;j<width;j++){
+   const [k,idx]=col(startCol+j),mx=next[k][0][idx];if(mx==='')continue;
+   for(let i=1;i<=d.rows;i++){const x=next[k][i][idx];if(x!==''&&Number(x)>Number(mx)){say(label+'：'+labels[k]+' '+(idx+1)+'回 '+i+'番の得点が満点を超えています。満点・得点を確認してください。');return false}}
+ }
+ if(overwrites&&!confirm(label+'：既存の'+overwrites+'セルを置き換えますか？貼り付け範囲外は保持されます。')){say('貼り付けを中止しました。');return false}
+ matrix=next;drawInput();dirty();say(label+'：'+width+'回分・'+(lines.length-(startRow===0?1:0))+'人分を反映しました。貼り付け範囲外は保持しました。');return true;
+}
 function importPaste(k){
- const raw=e(pasteId[k]).value.replace(/\r/g,'').replace(/\n$/,'');
+ const raw=e(pasteId[k]).value,cap=pasteCap[k],d=dimensions();
  if(!raw.trim()){say(labels[k]+'のデータを貼り付けてください。');return}
- const sep=raw.includes('\t')?'\t':',', lines=raw.split('\n').map(x=>x.split(sep).map(s=>s.trim())),d=dimensions();
- if(lines[0].length!==d[k]||lines.length>d.rows+1||lines.some(r=>r.length>d[k])){say(labels[k]+'は満点行'+d[k]+'列、得点行'+d.rows+'人以内にしてください。');return}
- if(lines[0].some(x=>!x||!Number.isFinite(Number(x))||Number(x)<=0)||lines.slice(1).some(r=>r.some((x,j)=>x!==''&&(!Number.isFinite(Number(x))||Number(x)<0||Number(x)>Number(lines[0][j]))))){say(labels[k]+'の満点・得点に不正な数値があります。氏名・番号列を除いてください。');return}
- if(matrix[k].some(r=>r.some(x=>x!==''))&&!confirm(labels[k]+'の現在の入力を置き換えますか？'))return;
- matrix[k]=newMatrix(d[k],d.rows);lines.forEach((r,i)=>r.forEach((x,j)=>matrix[k][i][j]=x));
- e(pasteId[k]).value='';drawInput();dirty();say(labels[k]+'：'+(lines.length-1)+'人分を反映しました。残りは空欄です。')
+ const start=clamp(e('er'+cap+'Start').value,1,d[k],1),width=clamp(e('er'+cap+'Length').value,1,d[k]-start+1,d[k]-start+1),hasMax=e('er'+cap+'HasMax').checked,lines=parseExcel(raw);
+ if(Math.max(...lines.map(r=>r.length))!==width){say(labels[k]+'：Excelの列数と貼付回数（'+width+'回）が一致していません。');return}
+ if(applyPaste(lines,hasMax?0:1,(k==='word'?0:d.word)+start-1,width,labels[k],hasMax))e(pasteId[k]).value='';
 }
 function validate(){
  const d=dimensions();if(!e('erTitle').value.trim()||!e('erPeriod').value.trim()||!e('erGrade').checkValidity()||!e('erClass').checkValidity()||!e('erGrade').value||!e('erClass').value)throw Error('学年・組・タイトル・期間を確認してください。');
@@ -258,6 +293,7 @@ function demo(){
 }
 ['erCount','erWords','erColors'].forEach(f=>e(f).onchange=()=>{const d=dimensions();if((d.rows<matrix.word.length-1||d.word<matrix.word[0].length||d.color<matrix.color[0].length)&&!confirm('人数・回数を減らすと範囲外の入力が消えます。続けますか？')){e('erCount').value=matrix.word.length-1;e('erWords').value=matrix.word[0].length;e('erColors').value=matrix.color[0].length;return}resize()});
 ['erTitle','erGrade','erClass','erPeriod','erLarge','erSmall','erLayout'].forEach(f=>e(f).onchange=dirty);
+kinds.forEach(k=>{const cap=pasteCap[k];e('er'+cap+'Start').onchange=()=>syncPasteRanges(k);e('er'+cap+'Length').onchange=()=>syncPasteRanges(k)});
 e('erImportWord').onclick=()=>importPaste('word');e('erImportColor').onclick=()=>importPaste('color');
 e('erGenerate').onclick=generate;e('erPrint').onclick=()=>{if(generate())window.print()};e('erSave').onclick=save;e('erLoad').onclick=load;e('erClear').onclick=clear;e('erDemo').onclick=demo;
 const tabs=['tabCalc','tabCompare','tabTrend'];
